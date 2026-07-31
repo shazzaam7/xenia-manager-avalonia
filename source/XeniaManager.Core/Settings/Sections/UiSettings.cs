@@ -217,4 +217,61 @@ public class UiSettings
         [JsonPropertyName("loading_screen")]
         public bool LoadingScreen { get; set; } = true;
     }
+
+    /// <summary>
+    /// Navigation input settings for keyboard and gamepad
+    /// </summary>
+    [JsonPropertyName("navigation")]
+    public NavigationSettings Navigation { get; set; } = new NavigationSettings();
+
+    public class NavigationSettings
+    {
+        /// <summary>
+        /// Enable WASD keys for keyboard navigation
+        /// </summary>
+        [JsonPropertyName("enable_wasd")]
+        public bool EnableWASD { get; set; } = true;
+
+        /// <summary>
+        /// Enable scroll wheel for navigation
+        /// </summary>
+        [JsonPropertyName("enable_scroll_wheel")]
+        public bool EnableScrollWheel { get; set; } = true;
+
+        /// <summary>
+        /// Enable mouse button navigation (left click = accept, right click = back)
+        /// </summary>
+        [JsonPropertyName("enable_mouse_buttons")]
+        public bool EnableMouseButtons { get; set; } = true;
+
+        /// <summary>
+        /// Enable Ctrl+Arrow keys for scrolling
+        /// </summary>
+        [JsonPropertyName("enable_scroll_shortcut")]
+        public bool EnableScrollShortcut { get; set; } = true;
+
+        /// <summary>
+        /// Enable gamepad navigation support
+        /// </summary>
+        [JsonPropertyName("enable_gamepad")]
+        public bool EnableGamepad { get; set; } = true;
+
+        /// <summary>
+        /// Enable analog stick navigation on gamepad
+        /// </summary>
+        [JsonPropertyName("enable_stick_navigation")]
+        public bool EnableStickNavigation { get; set; } = true;
+
+        /// <summary>
+        /// Enable D-pad navigation on gamepad
+        /// </summary>
+        [JsonPropertyName("enable_dpad_navigation")]
+        public bool EnableDPadNavigation { get; set; } = true;
+
+        /// <summary>
+        /// Enable gamepad triggers for scroll navigation
+        /// </summary>
+        [JsonPropertyName("enable_triggers")]
+        public bool EnableTriggers { get; set; } = true;
+    }
 }
