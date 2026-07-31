@@ -26,8 +26,9 @@ public partial class MainWindow : FAAppWindow
     private INotificationService _notificationService { get; set; }
     private Settings _settings { get; set; }
     private GameDirectoryWatcherService _watcherService { get; set; }
+    private KeyboardNavigationService? _keyboardNavigationService;
+    private GamepadNavigationService? _gamepadNavigationService;
 
-    // Constructor
     public MainWindow()
     {
         InitializeComponent();
@@ -38,8 +39,28 @@ public partial class MainWindow : FAAppWindow
         _watcherService = App.Services.GetRequiredService<GameDirectoryWatcherService>();
         DataContext = _viewModel;
 
-        // Subscribe to EventManager for window state changes
         EventManager.Instance.WindowDisabled += OnWindowDisabled;
+    }
+
+    private void ApplyNavigationSettings()
+    {
+        var navSettings = _settings.Settings.Ui.Navigation;
+        
+        if (_keyboardNavigationService != null)
+        {
+            _keyboardNavigationService.EnableWASD = navSettings.EnableWASD;
+            _keyboardNavigationService.EnableScrollWheel = navSettings.EnableScrollWheel;
+            _keyboardNavigationService.EnableMouseButtons = navSettings.EnableMouseButtons;
+            _keyboardNavigationService.EnableScrollShortcut = navSettings.EnableScrollShortcut;
+        }
+
+        if (_gamepadNavigationService != null)
+        {
+            _gamepadNavigationService.EnableGamepad = navSettings.EnableGamepad;
+            _gamepadNavigationService.EnableStickNavigation = navSettings.EnableStickNavigation;
+            _gamepadNavigationService.EnableDPadNavigation = navSettings.EnableDPadNavigation;
+            _gamepadNavigationService.EnableTriggers = navSettings.EnableTriggers;
+        }
     }
 
     private async void Control_OnLoaded(object? sender, RoutedEventArgs e)
@@ -207,6 +228,21 @@ public partial class MainWindow : FAAppWindow
             Logger.Error<MainWindow>("Failed to check for Xenia Manager updates");
             Logger.LogExceptionDetails<MainWindow>(ex);
         }
+    }
+
+    protected override void OnOpened(EventArgs e)
+    {
+        base.OnOpened(e);
+        _keyboardNavigationService = new KeyboardNavigationService(this);
+        _gamepadNavigationService = new GamepadNavigationService(this, _keyboardNavigationService);
+        ApplyNavigationSettings();
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        base.OnClosed(e);
+        _keyboardNavigationService?.Dispose();
+        _gamepadNavigationService?.Dispose();
     }
 
     private void OnWindowDisabled(bool isDisabled)
